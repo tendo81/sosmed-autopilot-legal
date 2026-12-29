@@ -3,25 +3,340 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Sosmed Autopilot — Creator Content Scheduler</title>
+  <title>Sosmed Autopilot — Desktop Creator Studio for Multi-Platform Video Publishing</title>
+  <meta name="description" content="Sosmed Autopilot is a local-first desktop creator studio for scheduling, publishing, and analyzing original videos across TikTok, YouTube, Instagram Reels, and Facebook." />
   <style>
-    body{font-family:system-ui,-apple-system,sans-serif;max-width:720px;margin:48px auto;padding:0 20px;color:#0f172a;line-height:1.65}
-    h1{font-size:28px;margin-bottom:8px}
-    .card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-top:20px}
-    a{color:#4f46e5;font-weight:600;text-decoration:none}
-    a:hover{text-decoration:underline}
+    :root {
+      --bg: #0b0f19;
+      --surface: #111827;
+      --card: #151d2e;
+      --border: #243047;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent2: #ec4899;
+      --emerald: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: #a5b4fc; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 15, 25, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 17px; color: #fff; }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: grid; place-items: center; font-weight: 800; font-size: 15px;
+    }
+    .nav-links { display: flex; gap: 22px; font-size: 14px; font-weight: 500; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: #fff; text-decoration: none; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 14px;
+      border: 1px solid var(--border); background: var(--surface); color: #fff;
+      cursor: pointer; transition: transform .15s ease, background .15s ease;
+    }
+    .btn:hover { background: #1e293b; text-decoration: none; transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: #4f46e5; }
+    .hero {
+      padding: 76px 0 56px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 0%, rgba(99,102,241,0.18), transparent 62%);
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: rgba(16,185,129,0.12); color: #6ee7b7;
+      border: 1px solid rgba(16,185,129,0.3); margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 52px); line-height: 1.12;
+      margin: 0 auto 18px; max-width: 820px; letter-spacing: -0.03em;
+    }
+    .lead {
+      font-size: 17px; color: var(--muted); max-width: 680px; margin: 0 auto 28px;
+    }
+    .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .platforms-row {
+      display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 28px;
+    }
+    .pf-tag {
+      padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border); color: #cbd5e1;
+    }
+    .mockup {
+      margin: 44px auto 0; max-width: 920px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; text-align: left;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.45);
+    }
+    .mockup-bar {
+      display: flex; align-items: center; gap: 8px; padding: 12px 16px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 12.5px; color: var(--muted);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #334155; }
+    .mockup-body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 20px; }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
+    }
+    .stat-k { font-size: 12px; color: var(--muted); }
+    .stat-v { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .stat-s { font-size: 12px; color: #6ee7b7; margin-top: 2px; }
+    section { padding: 64px 0; border-top: 1px solid rgba(36,48,71,0.55); }
+    h2 { font-size: 28px; margin: 0 0 10px; letter-spacing: -0.02em; }
+    .sec-sub { color: var(--muted); margin: 0 0 32px; max-width: 660px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 16.5px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+    .step-num {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: rgba(99,102,241,0.18); color: #a5b4fc;
+      display: grid; place-items: center; font-weight: 800; margin-bottom: 12px;
+    }
+    .faq-item { margin-bottom: 14px; }
+    .faq-item h4 { margin: 0 0 6px; font-size: 15px; }
+    .faq-item p { margin: 0; font-size: 14px; color: var(--muted); }
+    footer {
+      border-top: 1px solid var(--border); padding: 36px 0 48px;
+      color: var(--muted); font-size: 13.5px;
+    }
+    .footer-inner {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-links { display: flex; gap: 20px; }
+    @media (max-width: 820px) {
+      .grid-3, .grid-2, .mockup-body { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
   </style>
 </head>
 <body>
-  <h1>Sosmed Autopilot</h1>
-  <p>A desktop creator studio tool that helps content creators schedule, publish, and analyze their original short-form and long-form videos across YouTube, TikTok, Instagram, and Facebook.</p>
-  <div class="card">
-    <h3>Legal &amp; Documentation</h3>
-    <ul>
-      <li><a href="./terms.html">Terms of Service</a></li>
-      <li><a href="./privacy.html">Privacy Policy</a></li>
-    </ul>
-  </div>
-  <p style="margin-top:32px;font-size:13px;color:#64748b">&copy; 2026 Sosmed Autopilot (Rakatauh Studio). Contact: rizals619@gmail.com</p>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="brand-badge">SA</div>
+        <span>Sosmed Autopilot</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#tiktok-integration">TikTok Integration</a>
+        <a href="#specs">Desktop App</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-primary" href="#specs">Desktop Studio v1.0</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="border-top:none;">
+      <div class="container">
+        <div class="pill">Local-First Desktop Creator Studio · Windows &amp; Cross-Platform Node.js</div>
+        <h1>Schedule, Publish &amp; Analyze Original Creator Videos Across Every Platform</h1>
+        <p class="lead">
+          Sosmed Autopilot is a desktop publishing workspace built for independent animation studios and content creators.
+          Inspect video metadata automatically, customize captions per platform, schedule batches, and track real-time viral velocity from one clean interface.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#how-it-works">Explore Workflow</a>
+          <a class="btn" href="./terms.html">Terms of Service</a>
+          <a class="btn" href="./privacy.html">Privacy Policy</a>
+        </div>
+        <div class="platforms-row">
+          <span class="pf-tag">TikTok Content Posting API</span>
+          <span class="pf-tag">YouTube Data API v3</span>
+          <span class="pf-tag">Instagram Reels Graph API</span>
+          <span class="pf-tag">Facebook Page Video API</span>
+        </div>
+
+        <div class="mockup">
+          <div class="mockup-bar">
+            <span class="dot" style="background:#f43f5e"></span>
+            <span class="dot" style="background:#f59e0b"></span>
+            <span class="dot" style="background:#10b981"></span>
+            <span style="margin-left:8px;">Sosmed Autopilot Desktop — Dashboard &amp; Viral Radar</span>
+          </div>
+          <div class="mockup-body">
+            <div class="stat-box">
+              <div class="stat-k">Multi-Platform Publishing</div>
+              <div class="stat-v">4 Official APIs</div>
+              <div class="stat-s">OAuth 2.0 + PKCE Secured</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-k">Batch Queue Scheduler</div>
+              <div class="stat-v">Auto-Pairing</div>
+              <div class="stat-s">Video + Caption .txt + Thumbnail</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-k">Creator Privacy</div>
+              <div class="stat-v">100% Local DB</div>
+              <div class="stat-s">SQLite Storage on Your PC</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <h2>Built for Independent Animation &amp; Short-Form Studios</h2>
+        <p class="sec-sub">Everything a creator needs to move from final rendered MP4 to multi-platform release without repetitive manual uploading.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Automatic Media Inspection</h3>
+            <p>Reads resolution (1080×1920 / 1920×1080), aspect ratio, duration, frame rate, codec, and bitrate automatically via FFprobe before publishing.</p>
+          </div>
+          <div class="card">
+            <h3>Per-Platform Caption Templates</h3>
+            <p>Drag and drop a single structured description <code>.txt</code> file to populate tailored titles, captions, hashtags, and pre-publish checklists for each platform.</p>
+          </div>
+          <div class="card">
+            <h3>Batch Multi-Video Scheduler</h3>
+            <p>Drop 10+ videos, thumbnails, and description files at once. Automatically pairs assets and schedules prime-time release slots with individual overrides.</p>
+          </div>
+          <div class="card">
+            <h3>Direct TikTok &amp; Social Publishing</h3>
+            <p>Uses official OAuth 2.0 flows (including TikTok Login Kit &amp; Content Posting API with Direct Post and chunked upload support for large files).</p>
+          </div>
+          <div class="card">
+            <h3>Viral Velocity &amp; Analytics Radar</h3>
+            <p>Pulls live views, likes, comments, shares, and saves from official platform APIs to compute view velocity per hour and weighted engagement scores.</p>
+          </div>
+          <div class="card">
+            <h3>Privacy-First Local Architecture</h3>
+            <p>Runs locally on the creator's desktop with SQLite storage. OAuth tokens and unpublished video assets stay on the user's own machine.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <div class="container">
+        <h2>How Sosmed Autopilot Works</h2>
+        <p class="sec-sub">A transparent, creator-controlled publishing workflow in three simple steps.</p>
+        <div class="grid-3">
+          <div class="card">
+            <div class="step-num">1</div>
+            <h3>Connect Official Accounts</h3>
+            <p>Sign in securely via official OAuth 2.0 consent screens for TikTok, YouTube, Facebook Pages, and Instagram Business accounts. Permissions can be revoked anytime.</p>
+          </div>
+          <div class="card">
+            <div class="step-num">2</div>
+            <h3>Prepare &amp; Review Content</h3>
+            <p>Drop your rendered MP4, optional cover thumbnail, and caption file. Review platform-specific text, privacy settings, and pre-publish checklist before confirming.</p>
+          </div>
+          <div class="card">
+            <div class="step-num">3</div>
+            <h3>Publish &amp; Track Performance</h3>
+            <p>Publish immediately or schedule in local time. The background scheduler dispatches uploads on time and tracks real-time performance metrics.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tiktok-integration">
+      <div class="container">
+        <h2>Official TikTok Integration</h2>
+        <p class="sec-sub">Designed strictly in compliance with TikTok Developer Guidelines and Content Sharing Policies.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Login Kit (<code>user.info.basic</code>)</h3>
+            <p>Authenticates the creator using OAuth 2.0 with S256 PKCE and displays the connected TikTok display name and account status inside the desktop app.</p>
+          </div>
+          <div class="card">
+            <h3>Content Posting API (<code>video.upload</code> &amp; <code>video.publish</code>)</h3>
+            <p>Uploads original creator-owned MP4 videos directly from the desktop workspace with user-defined captions, hashtags, and privacy controls via official TikTok APIs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="specs">
+      <div class="container">
+        <h2>Desktop Application Specifications</h2>
+        <p class="sec-sub">Lightweight local server + modern React web dashboard running on Windows 10/11, macOS, or Linux.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>System Requirements</h3>
+            <p>
+              • OS: Windows 10 / 11 (64-bit), macOS, or Linux<br/>
+              • Runtime: Node.js 22+ with built-in SQLite<br/>
+              • Media Engine: FFmpeg / FFprobe for metadata inspection<br/>
+              • Memory Footprint: ~50 MB background scheduler
+            </p>
+          </div>
+          <div class="card">
+            <h3>Publisher &amp; Support</h3>
+            <p>
+              • Developer: Dundroid / Rakatauh Creator Studio<br/>
+              • Version: 1.0.0 Desktop Release<br/>
+              • Support Email: <a href="mailto:admin@dundroid.com">admin@dundroid.com</a><br/>
+              • Documentation: <a href="./terms.html">Terms of Service</a> · <a href="./privacy.html">Privacy Policy</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <h2>Frequently Asked Questions</h2>
+        <div class="card">
+          <div class="faq-item">
+            <h4>Does Sosmed Autopilot store my OAuth tokens on an external server?</h4>
+            <p>No. Sosmed Autopilot is a local-first desktop application. Your OAuth access tokens, refresh tokens, and scheduled videos are stored locally on your computer.</p>
+          </div>
+          <div class="faq-item">
+            <h4>Can I customize captions and privacy settings before posting to TikTok?</h4>
+            <p>Yes. Creators explicitly review and edit the video title, caption, hashtags, and target platforms before clicking Upload or Schedule.</p>
+          </div>
+          <div class="faq-item" style="margin-bottom:0;">
+            <h4>How can I disconnect my account or delete my data?</h4>
+            <p>You can remove credentials directly from the Accounts &amp; API Keys screen inside the desktop app or revoke app access anytime from your TikTok, Google, or Meta account settings.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>&copy; 2026 Sosmed Autopilot by Dundroid Studio. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="./terms.html">Terms of Service</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="mailto:admin@dundroid.com">Contact Support</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
